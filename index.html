@@ -1606,16 +1606,14 @@
       showTypingBubble();
 
       let aiData = null;
-      const apiKey = getApiKey();
+            let aiData = null;
 
-      if (apiKey) {
-        try {
-          aiData = await callGeminiTurn(apiKey, text);
-        } catch (err) {
-          console.warn("Gemini API error, falling back to local engine:", err);
-          aiData = runOfflineSmartEngine(text, `⚠️ เชื่อมต่อ Gemini API ไม่ได้ชั่วคราว (${err.message}) จึงใช้โหมดออฟไลน์แทนในเทิร์นนี้`);
-        }
-      } else {
+      try {
+        aiData = await callGeminiTurn(text);
+      } catch (err) {
+        console.warn("Gemini API error, falling back to local engine:", err);
+        aiData = runOfflineSmartEngine(text, "เชื่อมต่อ Gemini ไม่ได้ชั่วคราว จึงใช้โหมดออฟไลน์แทน");
+      }
         await new Promise(r => setTimeout(r, 650));
         aiData = runOfflineSmartEngine(text);
       }
@@ -1627,7 +1625,7 @@
       document.getElementById("sendBtn").disabled = false;
     }
 
-    async function callGeminiTurn(apiKey, playerMessage) {
+    async function callGeminiTurn(playerMessage) {
       const model = getModel();
       const targetIdioms = currentStage.idioms.map(i => `"${i.phrase}" (${i.meaning})`).join(", ");
       const remainingIdioms = currentStage.idioms.filter(i => !usedIdiomsMap[i.phrase.toLowerCase()]).map(i => i.phrase);
@@ -1680,8 +1678,7 @@ Return ONLY valid JSON matching this exact schema:
         parts: [{ text: m.text }]
       }));
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const res = await fetch(url, {
+      const res = await fetch("/api/gemini", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
