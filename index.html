@@ -1589,6 +1589,40 @@
     }
 
     async function submitPlayerReply() {
+  if (isWaitingAI) return;
+  const input = document.getElementById("playerInput");
+  const text = input.value.trim();
+  if (!text) return;
+
+  if (isRecording && recognition) recognition.stop();
+
+  input.value = "";
+  isWaitingAI = true;
+  document.getElementById("sendBtn").disabled = true;
+
+  playSFX("pop");
+  appendChatBubble("player", text);
+  chatHistory.push({ role: "user", text });
+  showTypingBubble();
+
+  let aiData = null;
+  try {
+    aiData = await callGeminiTurn(text);
+  } catch (err) {
+    console.warn("Gemini API error, falling back to local engine:", err);
+    await new Promise(r => setTimeout(r, 650));
+    aiData = runOfflineSmartEngine(
+      text,
+      "เชื่อมต่อ Gemini ไม่ได้ชั่วคราว จึงใช้โหมดออฟไลน์แทน"
+    );
+  }
+
+  removeTypingBubble();
+  applyTurnOutcome(text, aiData);
+
+  isWaitingAI = false;
+  document.getElementById("sendBtn").disabled = false;
+} {
       if (isWaitingAI) return;
       const input = document.getElementById("playerInput");
       const text = input.value.trim();
