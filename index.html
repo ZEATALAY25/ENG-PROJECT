@@ -1656,10 +1656,11 @@
       applyTurnOutcome(text, aiData);
 
       isWaitingAI = false;
-      document.getElementById("sendBtn").disabled = false;
-    }
+      document.getElementById("sendBtn").disabled = false;  isWaitingAI = false;
+  document.getElementById("sendBtn").disabled = false;
+}
 
-    async function callGeminiTurn(playerMessage) {
+async function callGeminiTurn(playerMessage) {
       const model = getModel();
       const targetIdioms = currentStage.idioms.map(i => `"${i.phrase}" (${i.meaning})`).join(", ");
       const remainingIdioms = currentStage.idioms.filter(i => !usedIdiomsMap[i.phrase.toLowerCase()]).map(i => i.phrase);
